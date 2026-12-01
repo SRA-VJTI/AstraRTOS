@@ -88,7 +88,7 @@ int main() {
     system_init();
     uart_init(USART1_BASE, &config);
 
-    os_heap_init();
+    os_heap_init(OS_HEAP_TLSF);
     os_queue_init(&number_queue, sizeof(int), 16);
     os_mutex_init(&uart_mutex);
 
