@@ -1,7 +1,5 @@
 #include "tlsf.h"
 
-#define ALIGN(x) ((x + TLSF_ALIGN - 1) & ~(TLSF_ALIGN - 1))
-
 static uint32_t find_fls(uint32_t fls_bitmap) {
     uint32_t position = 0;
 
@@ -147,7 +145,7 @@ void *tlsf_malloc(tlsf_t *t, uint32_t size) {
         return 0;
     }
 
-    uint32_t size_aligned = ALIGN(size);
+    uint32_t size_aligned = ALIGN_TLSF(size);
 
     if(size_aligned < TLSF_MIN_BLOCK_SIZE) {
         size_aligned = TLSF_MIN_BLOCK_SIZE;
