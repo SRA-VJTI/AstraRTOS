@@ -36,7 +36,7 @@ int main(void) {
     system_init();
     uart_init(USART1_BASE, &config);
     rcc_enable_gpio(GPIOG_EN);
-    os_heap_init();
+    os_heap_init(OS_HEAP_TLSF);
     os_task_create(task1, 2, 128);
     os_task_create(task2, 2, 128);
 

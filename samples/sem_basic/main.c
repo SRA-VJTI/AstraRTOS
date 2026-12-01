@@ -72,7 +72,7 @@ int main(void) {
     system_init();
     uart_init(UART_BASE, &config);
 
-    os_heap_init();
+    os_heap_init(OS_HEAP_TLSF);
     os_sem_init(&resource_sem, MAX_CONCURRENT_USERS, MAX_CONCURRENT_USERS);
     os_sem_init(&uart_sem, 1, 1);
 

@@ -149,7 +149,7 @@ int main() {
                             .irq_flags = UART_IRQ_RXNE};
     system_init();
     uart_init(USART2_BASE, &config);
-    os_heap_init();
+    os_heap_init(OS_HEAP_TLSF);
     for(int i = 0; i < NUM_FORKS; i++) {
         os_mutex_init(&forks[i]);
     }

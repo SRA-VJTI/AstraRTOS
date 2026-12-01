@@ -33,4 +33,5 @@ void os_decrement_blocked_tasks(void);
 extern void os_schedule_next_task(void);
 os_tcb_t *os_task_create(void (*task_fucntion)(void), uint32_t priority, uint32_t stack_size);
 void os_start(void);
+uint32_t os_get_task_count(void);
 #endif

@@ -17,7 +17,7 @@ void blink_task(void) {
 int main(void) {
     system_init();
     rcc_enable_gpio(GPIOG_EN);
-    os_heap_init();
+    os_heap_init(OS_HEAP_TLSF);
     os_task_create(blink_task, 2, 128);
 
     os_start();

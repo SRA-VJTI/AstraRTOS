@@ -85,7 +85,7 @@ int main(void) {
     system_init();
     uart_init(UART_BASE, &config);
 
-    os_heap_init();
+    os_heap_init(OS_HEAP_TLSF);
     os_mutex_init(&uart_mutex);
     os_task_create(stats_task, 3, 256);
     os_task_create(addition_task, 2, 128);

@@ -33,7 +33,7 @@ static void task_timer_demo(void) {
 
 int main(void) {
     system_init();
-    os_heap_init();
+    os_heap_init(OS_HEAP_TLSF);
     os_task_create(task_timer_demo, 2, 256);
     os_start();
     return 0;
