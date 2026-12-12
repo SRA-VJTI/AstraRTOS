@@ -2,14 +2,16 @@
 #include "mpu.h"
 #include "stack_pool.h"
 #include "tlsf.h"
+#include "os_config.h"
 
 #define ALIGN(x, a) (((x) + ((a) - 1)) & ~((uint32_t)(a) - 1))
 
 extern uint8_t _sheap;
 extern uint8_t _eheap;
 static heap_block_t *heap_head = 0;
-static os_heap_allocator_t allocator;
+#if defined(OS_HEAP_TLSF)
 static tlsf_t tlsf_heap;
+#endif
 
 void first_fit_init(void) {
     heap_head = (heap_block_t *)&_sheap;
@@ -18,14 +20,14 @@ void first_fit_init(void) {
     heap_head->next = 0;
 }
 
-void os_heap_init(os_heap_allocator_t chosen_allocator) {
-    allocator = chosen_allocator;
-    if(allocator == OS_HEAP_FIRST_FIT) {
-        first_fit_init();
-    }
-    else {
-        tlsf_init(&tlsf_heap);
-    }
+void os_heap_init(void) {
+#if defined(OS_HEAP_FIRST_FIT)
+    first_fit_init();
+#elif defined(OS_HEAP_TLSF)
+    tlsf_init(&tlsf_heap);
+#else
+#error "Select heap allocator"
+#endif
 
     os_stack_pool_init();
 }
@@ -62,10 +64,13 @@ void *first_fit_malloc(uint32_t size) {
 }
 
 void *os_malloc(uint32_t size) {
-    if(allocator == OS_HEAP_TLSF) {
-        return tlsf_malloc(&tlsf_heap, size);
-    }
+#if defined(OS_HEAP_TLSF)
+    return tlsf_malloc(&tlsf_heap, size);
+#elif defined(OS_HEAP_FIRST_FIT)
     return first_fit_malloc(size);
+#else
+#error "Select heap allocator"
+#endif
 }
 
 void first_fit_free(void *mem) {
@@ -87,10 +92,11 @@ void first_fit_free(void *mem) {
 }
 
 void os_mfree(void *mem) {
-    if(allocator == OS_HEAP_TLSF) {
-        tlsf_free(&tlsf_heap, mem);
-    }
-    else {
-        first_fit_free(mem);
-    }
+#if defined(OS_HEAP_TLSF)
+    tlsf_free(&tlsf_heap, mem);
+#elif defined(OS_HEAP_FIRST_FIT)
+    first_fit_free(mem);
+#else
+#error "Select heap allocator"
+#endif
 }
