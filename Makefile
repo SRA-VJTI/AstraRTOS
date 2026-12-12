@@ -13,6 +13,7 @@ SOURCE ?=  app/main.c
 C_SOURCES = kernel/port/system_init.c $(wildcard drivers/src/*.c) $(wildcard kernel/src/*.c) 
 AS_SOURCES = kernel/port/startup_stm32f429zi.s 
 
+PYTHON ?= python3
 LDSCRIPT = link/stm32f429zi.ld 
 
 MCU = -mcpu=cortex-m4 -mthumb -mfloat-abi=soft
@@ -29,6 +30,15 @@ AS_OBJECTS = $(addprefix $(BUILD)/, $(AS_SOURCES:.s=.o))	# creates startup_stm32
 OBJECTS = $(C_OBJECTS) $(AS_OBJECTS)
 
 all: $(BUILD)/$(TARGET).elf $(BUILD)/$(TARGET).bin size 
+
+CONFIG_FILE = astra.config
+CONFIG_SCRIPT = scripts/config/gen_conf.py
+CONFIG_HEADER = kernel/include/os_config.h
+
+$(CONFIG_HEADER): $(CONFIG_FILE) $(CONFIG_SCRIPT)
+	cd scripts/config && $(PYTHON) gen_conf.py
+
+$(C_OBJECTS): $(CONFIG_HEADER)
 
 # create .elf file
 $(BUILD)/$(TARGET).elf: $(OBJECTS)
