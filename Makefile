@@ -65,6 +65,7 @@ flash: $(BUILD)/$(TARGET).elf
 	openocd -f interface/stlink.cfg -f target/stm32f4x.cfg -c "program $< verify reset exit"
 
 qemu: CFLAGS += -DSIM_QEMU
+qemu: LDSCRIPT = link/qemu_stm32f429zi.ld
 qemu: $(BUILD)/$(TARGET).elf
 	qemu-system-arm -M netduinoplus2 -cpu cortex-m4 -display none -serial null -serial mon:stdio -kernel $<
 
