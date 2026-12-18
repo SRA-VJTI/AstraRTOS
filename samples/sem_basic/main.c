@@ -1,10 +1,9 @@
 #include "system_init.h"
-#include "uart.h"
+#include "console.h"
 #include "task.h"
 #include "heap.h"
 #include "sem.h"
 
-#define UART_BASE USART1_BASE
 #define MAX_CONCURRENT_USERS 2
 
 static os_sem_t resource_sem;
@@ -12,7 +11,7 @@ static os_sem_t uart_sem;
 
 static void uart_print_safe(const char *msg) {
     os_sem_take(&uart_sem);
-    uart_send_string(UART_BASE, msg);
+    uart_send_string(OS_CONSOLE_UART, msg);
     os_sem_give(&uart_sem);
 }
 
@@ -70,7 +69,7 @@ int main(void) {
                             .irq_flags = UART_IRQ_RXNE};
 
     system_init();
-    uart_init(UART_BASE, &config);
+    uart_init(OS_CONSOLE_UART, &config);
 
     os_heap_init();
     os_sem_init(&resource_sem, MAX_CONCURRENT_USERS, MAX_CONCURRENT_USERS);

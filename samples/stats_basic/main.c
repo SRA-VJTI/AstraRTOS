@@ -1,11 +1,9 @@
 #include "system_init.h"
-#include "uart.h"
+#include "console.h"
 #include "task.h"
 #include "heap.h"
 #include "stats.h"
 #include "mutex.h"
-
-#define UART_BASE USART1_BASE
 
 static os_mutex_t uart_mutex;
 
@@ -33,25 +31,25 @@ void stats_task(void) {
     os_task_stats_t stats;
     while(1) {
         os_mutex_take(&uart_mutex);
-        uart_send_string(UART_BASE, "Task Stats \r\n");
+        uart_send_string(OS_CONSOLE_UART, "Task Stats \r\n");
         os_mutex_give(&uart_mutex);
         uint32_t total = os_get_task_count();
         for(uint32_t i = 0; i < total; i++) {
             if(os_task_get_stats(i, &stats) == 0) {
                 os_mutex_take(&uart_mutex);
-                uart_send_string(UART_BASE, "Task ");
+                uart_send_string(OS_CONSOLE_UART, "Task ");
                 uint_to_str(stats.task_num, buf);
-                uart_send_string(UART_BASE, buf);
-                uart_send_string(UART_BASE, ": runs=");
+                uart_send_string(OS_CONSOLE_UART, buf);
+                uart_send_string(OS_CONSOLE_UART, ": runs=");
                 uint_to_str(stats.run_count, buf);
-                uart_send_string(UART_BASE, buf);
-                uart_send_string(UART_BASE, ", stack_water=");
+                uart_send_string(OS_CONSOLE_UART, buf);
+                uart_send_string(OS_CONSOLE_UART, ", stack_water=");
                 uint_to_str(stats.stack_high_water, buf);
-                uart_send_string(UART_BASE, buf);
-                uart_send_string(UART_BASE, "/");
+                uart_send_string(OS_CONSOLE_UART, buf);
+                uart_send_string(OS_CONSOLE_UART, "/");
                 uint_to_str(stats.stack_size, buf);
-                uart_send_string(UART_BASE, buf);
-                uart_send_string(UART_BASE, "\r\n");
+                uart_send_string(OS_CONSOLE_UART, buf);
+                uart_send_string(OS_CONSOLE_UART, "\r\n");
                 os_mutex_give(&uart_mutex);
             }
         }
@@ -65,10 +63,10 @@ void addition_task(void) {
     while(1) {
         sum += 5;
         os_mutex_take(&uart_mutex);
-        uart_send_string(UART_BASE, "Addition Task: sum = ");
+        uart_send_string(OS_CONSOLE_UART, "Addition Task: sum = ");
         uint_to_str(sum, buf);
-        uart_send_string(UART_BASE, buf);
-        uart_send_string(UART_BASE, "\r\n");
+        uart_send_string(OS_CONSOLE_UART, buf);
+        uart_send_string(OS_CONSOLE_UART, "\r\n");
         os_mutex_give(&uart_mutex);
         os_delay(1000);
     }
@@ -83,7 +81,7 @@ int main(void) {
                             .irq_flags = UART_IRQ_RXNE};
 
     system_init();
-    uart_init(UART_BASE, &config);
+    uart_init(OS_CONSOLE_UART, &config);
 
     os_heap_init();
     os_mutex_init(&uart_mutex);

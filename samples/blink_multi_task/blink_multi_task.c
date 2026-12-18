@@ -2,7 +2,7 @@
 #include "rcc.h"
 #include "gpio.h"
 #include "task.h"
-#include "uart.h"
+#include "console.h"
 #include "heap.h"
 
 void task1(void) {
@@ -34,7 +34,7 @@ int main(void) {
                             .irq_flags = UART_IRQ_RXNE};
 
     system_init();
-    uart_init(USART1_BASE, &config);
+    uart_init(OS_CONSOLE_UART, &config);
     rcc_enable_gpio(GPIOG_EN);
     os_heap_init();
     os_task_create(task1, 2, 128);

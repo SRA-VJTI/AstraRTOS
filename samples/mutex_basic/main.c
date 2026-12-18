@@ -1,5 +1,5 @@
 #include "system_init.h"
-#include "uart.h"
+#include "console.h"
 #include "task.h"
 #include "heap.h"
 #include "mutex.h"
@@ -36,10 +36,10 @@ void task1(void) {
         os_mutex_take(&counter_mutex);
 
         shared_counter++;
-        uart_send_string(USART1_BASE, "Task1: counter = ");
+        uart_send_string(OS_CONSOLE_UART, "Task1: counter = ");
         uint_to_str((uint32_t)shared_counter, num_str);
-        uart_send_string(USART1_BASE, num_str);
-        uart_send_string(USART1_BASE, "\r\n");
+        uart_send_string(OS_CONSOLE_UART, num_str);
+        uart_send_string(OS_CONSOLE_UART, "\r\n");
 
         os_mutex_give(&counter_mutex);
         os_delay(500);
@@ -53,10 +53,10 @@ void task2(void) {
         os_mutex_take(&counter_mutex);
 
         shared_counter++;
-        uart_send_string(USART1_BASE, "Task2: counter = ");
+        uart_send_string(OS_CONSOLE_UART, "Task2: counter = ");
         uint_to_str((uint32_t)shared_counter, num_str);
-        uart_send_string(USART1_BASE, num_str);
-        uart_send_string(USART1_BASE, "\r\n");
+        uart_send_string(OS_CONSOLE_UART, num_str);
+        uart_send_string(OS_CONSOLE_UART, "\r\n");
 
         os_mutex_give(&counter_mutex);
         os_delay(700);
@@ -72,7 +72,7 @@ int main(void) {
                             .irq_flags = UART_IRQ_RXNE};
 
     system_init();
-    uart_init(USART1_BASE, &config);
+    uart_init(OS_CONSOLE_UART, &config);
     os_heap_init();
 
     os_mutex_init(&counter_mutex);
