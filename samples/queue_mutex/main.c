@@ -2,7 +2,7 @@
 #include "task.h"
 #include "queue.h"
 #include "heap.h"
-#include "uart.h"
+#include "console.h"
 #include "mutex.h"
 
 os_queue_t number_queue;
@@ -35,10 +35,10 @@ void producer1(void) {
         char str[12];
         static int var1 = 0;
         os_mutex_take(&uart_mutex);
-        uart_send_string(USART1_BASE, "Producer 1 Sent: ");
+        uart_send_string(OS_CONSOLE_UART, "Producer 1 Sent: ");
         int_to_str(var1, str);
-        uart_send_string(USART1_BASE, str);
-        uart_send_string(USART1_BASE, "\r\n");
+        uart_send_string(OS_CONSOLE_UART, str);
+        uart_send_string(OS_CONSOLE_UART, "\r\n");
         os_mutex_give(&uart_mutex);
         os_queue_send(&number_queue, &var1);
         var1++;
@@ -51,10 +51,10 @@ void producer2(void) {
         char str[12];
         static int var2 = 0;
         os_mutex_take(&uart_mutex);
-        uart_send_string(USART1_BASE, "Producer 2 Sent: ");
+        uart_send_string(OS_CONSOLE_UART, "Producer 2 Sent: ");
         int_to_str(var2, str);
-        uart_send_string(USART1_BASE, str);
-        uart_send_string(USART1_BASE, "\r\n");
+        uart_send_string(OS_CONSOLE_UART, str);
+        uart_send_string(OS_CONSOLE_UART, "\r\n");
         os_mutex_give(&uart_mutex);
         os_queue_send(&number_queue, &var2);
         var2++;
@@ -69,10 +69,10 @@ void consumer(void) {
         os_queue_receive(&number_queue, &val);
         os_mutex_take(&uart_mutex);
 
-        uart_send_string(USART1_BASE, "Consumer received: ");
+        uart_send_string(OS_CONSOLE_UART, "Consumer received: ");
         int_to_str(val, str);
-        uart_send_string(USART1_BASE, str);
-        uart_send_string(USART1_BASE, "\r\n");
+        uart_send_string(OS_CONSOLE_UART, str);
+        uart_send_string(OS_CONSOLE_UART, "\r\n");
         os_mutex_give(&uart_mutex);
     }
 }
@@ -86,7 +86,7 @@ int main() {
                             .irq_flags = UART_IRQ_RXNE};
 
     system_init();
-    uart_init(USART1_BASE, &config);
+    uart_init(OS_CONSOLE_UART, &config);
 
     os_heap_init();
     os_queue_init(&number_queue, sizeof(int), 16);

@@ -8,6 +8,9 @@ SIZE = $(PREFIX)size 	   # prints table with sizes
 
 TARGET = astra
 BUILD = build
+ifeq ($(MAKECMDGOALS),qemu)
+BUILD = build/qemu
+endif
 
 SOURCE ?=  app/main.c
 C_SOURCES = kernel/port/system_init.c $(wildcard drivers/src/*.c) $(wildcard kernel/src/*.c) 

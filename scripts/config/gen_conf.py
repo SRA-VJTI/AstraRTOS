@@ -35,6 +35,8 @@ def create_config(astra_config):
     with open("../../kernel/include/os_config.h", "w", encoding="utf-8") as os_config:
         for i in range(len(cond_lexemes)):
             if cond_lexemes[i] == "HEAP_ALLOCATOR":
-                os_config.write("#define"+" "+"OS_HEAP_"+def_lexemes[i].upper()+" 1"+"\n")
+                os_config.write("#define OS_HEAP_"+def_lexemes[i].upper()+" 1"+"\n")
+            elif cond_lexemes[i] == "OS_CONSOLE_USART":
+                os_config.write("#define OS_CONSOLE_USART "+def_lexemes[i]+"\n")
 
 create_config(astra_config)

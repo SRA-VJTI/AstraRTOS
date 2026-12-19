@@ -2,7 +2,7 @@
 #include "task.h"
 #include "heap.h"
 #include "mutex.h"
-#include "uart.h"
+#include "console.h"
 #include "stats.h"
 
 #define NUM_PHILOSOPHER 5
@@ -120,22 +120,22 @@ void philosopher_task(void) {
 void print_philosopher_stats(void) {
     while(1) {
         char num_str[12];
-        uart_send_string(USART2_BASE, "Printing All Philosopher's Statistics \r\n");
+        uart_send_string(OS_CONSOLE_UART, "Printing All Philosopher's Statistics \r\n");
         for(int i = 0; i < NUM_PHILOSOPHER; i++) {
-            uart_send_string(USART2_BASE, "Philosopher ");
+            uart_send_string(OS_CONSOLE_UART, "Philosopher ");
             uint_to_str(i, num_str);
-            uart_send_string(USART2_BASE, num_str);
-            uart_send_string(USART2_BASE, " : ");
-            uart_send_string(USART2_BASE, (char *)state_name(states[i]));
-            uart_send_string(USART2_BASE, " , Meals : ");
+            uart_send_string(OS_CONSOLE_UART, num_str);
+            uart_send_string(OS_CONSOLE_UART, " : ");
+            uart_send_string(OS_CONSOLE_UART, (char *)state_name(states[i]));
+            uart_send_string(OS_CONSOLE_UART, " , Meals : ");
             uint_to_str(meals[i], num_str);
-            uart_send_string(USART2_BASE, num_str);
-            uart_send_string(USART2_BASE, " , State Duration : ");
+            uart_send_string(OS_CONSOLE_UART, num_str);
+            uart_send_string(OS_CONSOLE_UART, " , State Duration : ");
             uint_to_str(state_duration[i], num_str);
-            uart_send_string(USART2_BASE, num_str);
-            uart_send_string(USART2_BASE, "  \r\n");
+            uart_send_string(OS_CONSOLE_UART, num_str);
+            uart_send_string(OS_CONSOLE_UART, "  \r\n");
         }
-        uart_send_string(USART2_BASE, "\r\n");
+        uart_send_string(OS_CONSOLE_UART, "\r\n");
         os_delay(STAT_PRINT_DELAY);
     }
 }
@@ -148,7 +148,7 @@ int main() {
                             .mode = UART_MODE_TX_RX,
                             .irq_flags = UART_IRQ_RXNE};
     system_init();
-    uart_init(USART2_BASE, &config);
+    uart_init(OS_CONSOLE_UART, &config);
     os_heap_init();
     for(int i = 0; i < NUM_FORKS; i++) {
         os_mutex_init(&forks[i]);
