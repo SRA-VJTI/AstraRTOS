@@ -18,6 +18,7 @@
 #define PWM_MODE2 0b111
 
 #define TIM_CR1(base) (*(volatile uint32_t *)((base) + 0x00))
+#define TIM_CR2(base) (*(volatile uint32_t *)((base) + 0x04))
 #define TIM_CNT(base) (*(volatile uint32_t *)((base) + 0x24))
 #define TIM_ARR(base) (*(volatile uint32_t *)((base) + 0x2C))
 #define TIM_PSC(base) (*(volatile uint32_t *)((base) + 0x28))

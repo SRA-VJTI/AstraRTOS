@@ -109,15 +109,8 @@ void pwm_enable_timer(uint32_t timer) {
 void pwm_config_timer(uint32_t timer, uint32_t freq) {
     if(freq == 0)
         return;
-    if(timer == TIM1_BASE || timer == TIM8_BASE || timer == TIM9_BASE || timer == TIM10_BASE ||
-       timer == TIM11_BASE) {
-        TIM_PSC(timer) = (APB2_Hz / 1000000) - 1;
-        TIM_ARR(timer) = (1000000 / freq) - 1;
-    }
-    else {
-        TIM_PSC(timer) = (APB1_Hz / 1000000) - 1;
-        TIM_ARR(timer) = (1000000 / freq) - 1;
-    }
+    TIM_PSC(timer) = (rcc_get_timer_freq(timer) / 1000000) - 1;
+    TIM_ARR(timer) = (1000000 / freq) - 1;
 }
 
 int os_pwm_init(pwm_config_t *config) {

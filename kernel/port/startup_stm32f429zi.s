@@ -31,6 +31,16 @@ _vector_table:
     .word USART1_IRQHandler /* 0xD4: IRQ Handler for USART1 */
     .word USART2_IRQHandler /* 0xD8: IRQ Handler for USART2 */
     .word USART3_IRQHandler /* 0xDC: IRQ Handler for USART3 */
+    .rept 16
+    .word default
+    .endr
+    .word DMA2_Stream0_IRQHandler /* 0x120 */
+    .word DMA2_Stream1_IRQHandler /* 0X124 */
+    .word DMA2_Stream2_IRQHandler /* 0x128 */
+    .word DMA2_Stream3_IRQHandler /* 0x12C */
+    .word DMA2_Stream4_IRQHandler /* 0X130 */
+
+
 
 
 .section .text                  /* reset handler */
@@ -80,6 +90,11 @@ hang:
 .weak USART1_IRQHandler
 .weak USART2_IRQHandler
 .weak USART3_IRQHandler
+.weak DMA2_Stream0_IRQHandler
+.weak DMA2_Stream1_IRQHandler
+.weak DMA2_Stream2_IRQHandler
+.weak DMA2_Stream3_IRQHandler
+.weak DMA2_Stream4_IRQHandler
 
 .thumb_func
 NMI_Handler:
@@ -101,7 +116,18 @@ USART1_IRQHandler:
 USART2_IRQHandler:
 .thumb_func
 USART3_IRQHandler:
+.thumb_func
+DMA2_Stream0_IRQHandler:
+.thumb_func
+DMA2_Stream1_IRQHandler:
+.thumb_func
+DMA2_Stream2_IRQHandler:
+.thumb_func
+DMA2_Stream3_IRQHandler:
+.thumb_func
+DMA2_Stream4_IRQHandler:
     b .
+
 
 .extern os_current_task_ptr
 .extern os_schedule_next_task

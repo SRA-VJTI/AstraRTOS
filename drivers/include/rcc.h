@@ -36,6 +36,19 @@
 #define TIM13_BASE 0x40001C00
 #define TIM14_BASE 0x40002000
 
+#define ADC1_BASE 0x40012000
+#define ADC2_BASE (ADC1_BASE + 0x100)
+#define ADC3_BASE (ADC1_BASE + 0x200)
+
+#define DAC_BASE 0x40007400
+
+#define DMA1_BASE 0x40026000
+#define DMA2_BASE 0x40026400
+
+#define I2C1_BASE 0x40005400
+#define I2C2_BASE 0x40005800
+#define I2C3_BASE 0x40005C00
+
 #define RCC_BASE 0x40023800
 
 #define RCC_AHB1ENR (*(volatile uint32_t *)(RCC_BASE + 0x30)) // For GPIOA-GPIOI, DMA1,2
@@ -52,5 +65,14 @@ void rcc_disable_uart(uint8_t uart);
 void rcc_enable_timer(uint32_t timer);
 uint32_t rcc_get_apb1_freq(void);
 uint32_t rcc_get_apb2_freq(void);
+uint32_t rcc_get_timer_freq(uint32_t timer_base);
+void rcc_enable_adc(uint32_t adc);
+void rcc_disable_adc(uint32_t adc);
+void rcc_enable_dma(uint32_t dma);
+void rcc_disable_dma(uint32_t dma);
+void rcc_enable_dac(void);
+void rcc_diable_dac(void);
+void rcc_enable_i2c(uint32_t i2c);
+void rcc_disable_i2c(uint32_t i2c);
 
 #endif

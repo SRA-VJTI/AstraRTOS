@@ -31,5 +31,5 @@ jobs:
         do
           echo "building $source"
           make clean
-          make SOURCE=$source
+          make SRC=$source
         done

@@ -12,8 +12,16 @@ ifeq ($(MAKECMDGOALS),qemu)
 BUILD = build/qemu
 endif
 
-SOURCE ?=  app/main.c
-C_SOURCES = kernel/port/system_init.c $(wildcard drivers/src/*.c) $(wildcard kernel/src/*.c) 
+SOURCE := $(BUILD)/.source
+ifeq ($(origin SRC),undefined)
+	ifneq ($(wildcard $(SOURCE)),)
+		SRC := $(shell cat $(SOURCE))
+	else 
+		SRC := app/main.c
+	endif
+endif
+
+C_SOURCES = kernel/port/system_init.c $(wildcard drivers/src/*.c) $(wildcard kernel/src/*.c) $(wildcard drivers/devices/src/*.c)
 AS_SOURCES = kernel/port/startup_stm32f429zi.s 
 
 PYTHON ?= python3
@@ -22,12 +30,12 @@ LDSCRIPT = link/stm32f429zi.ld
 MCU = -mcpu=cortex-m4 -mthumb -mfloat-abi=soft
 
 CFLAGS  = $(MCU) -Wall -Wextra -Og -g -ffreestanding -nostdlib
-CFLAGS += -I drivers/include -I kernel/port -Ikernel/include
+CFLAGS += -I drivers/include -I kernel/port -Ikernel/include -Idrivers/devices/include
 ASFLAGS = $(MCU) -Wall
 LDFLAGS = $(MCU) -T$(LDSCRIPT) -nostdlib -nostartfiles -Wl,--gc-sections -Wl,-Map=$(BUILD)/$(TARGET).map
 
 C_OBJECTS = $(addprefix $(BUILD)/, $(C_SOURCES:.c=.o))		# replace main.c with main.o	
-C_OBJECTS += $(addprefix $(BUILD)/, $(SOURCE:.c=.o))
+C_OBJECTS += $(addprefix $(BUILD)/, $(SRC:.c=.o))
 AS_OBJECTS = $(addprefix $(BUILD)/, $(AS_SOURCES:.s=.o))	# creates startup_stm32f429zi.o
 
 OBJECTS = $(C_OBJECTS) $(AS_OBJECTS)
@@ -45,6 +53,8 @@ $(C_OBJECTS): $(CONFIG_HEADER)
 
 # create .elf file
 $(BUILD)/$(TARGET).elf: $(OBJECTS)
+	@mkdir -p $(BUILD)
+	@echo "$(SRC)" > $(SOURCE)
 	$(LD) $(LDFLAGS) -o $@ $^
 
 # create .bin file (strip meta data)
